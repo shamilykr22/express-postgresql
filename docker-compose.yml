@@ -1,35 +1,38 @@
-services:
-  oms-backend:
+services: # services are the containers that will be created
+  oms-backend: # name of the service
     image: oms-backend
     container_name: oms-backend
-    build:
+    build: # build the image from the Dockerfile
       context: .
       dockerfile: Dockerfile
-    env_file:
+    env_file: # load the environment variables from the .env file
       - .env
-    ports:
+    ports: # map the port 3000 of the container to the port 3000 of the host (localhost:3000)
       - "3000:3000"
-    networks:
+    volumes: # mount the source code for hot reload
+      - ./src:/app/src
+      - /app/node_modules
+    networks: # connect the container to the network
       - oms-network
-    depends_on:
+    depends_on: # wait for the database to be ready
       - db
 
-  db:
+  db: # database service
     image: postgres:17
     container_name: oms-postgres
-    volumes:
+    volumes: # mount the volume to the container
       - postgres_data:/var/lib/postgresql/data
-    env_file:
+    env_file: # load the environment variables from the .env file
       - .env
-    ports:
+    ports: # map the port 5435 of the container to the port 5432 of the host (localhost:5432)
       - "5435:5432"
-    networks:
+    networks: # connect the container to the network
       - oms-network
 
-volumes:
+volumes: # volumes are the data that will be stored in the container
   postgres_data:
 
-networks:
+networks: # networks are the networks that will be created
   oms-network:
-    driver: bridge
+    driver: bridge # bridge is the network driver
 

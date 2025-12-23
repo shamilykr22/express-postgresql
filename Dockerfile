@@ -7,8 +7,8 @@ WORKDIR /app
 # Copy package files first (for better caching)
 COPY package*.json ./
 
-# Install dependencies
-RUN npm install --production
+# Install ALL dependencies (including nodemon for development)
+RUN npm install
 
 # Copy the rest of the application
 COPY . .
@@ -16,5 +16,5 @@ COPY . .
 # Expose the port your app runs on
 EXPOSE 3000
 
-# Start the application
-CMD ["npm", "start"]
+# Start the application with nodemon for auto-reload
+CMD ["npm", "run", "dev"]
