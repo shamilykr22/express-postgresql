@@ -5,12 +5,15 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const { Pool } = require('pg');
+const createUsersRouter = require('./users/users.routes');
 
 // Initialize Express app
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Database connection pool
+//A connection pool is a cache of database connections that are
+// maintained and reused, rather than creating a new connection for every database query. 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
@@ -19,6 +22,9 @@ const pool = new Pool({
 app.use(helmet()); // Security headers
 app.use(cors()); // Enable CORS
 app.use(express.json()); // Parse JSON bodies
+
+// Routes
+app.use('/api/users', createUsersRouter(pool));
 
 // Health check endpoint
 app.get('/health', (req, res) => {
@@ -55,7 +61,8 @@ app.get('/api', (req, res) => {
     endpoints: {
       health: '/health',
       dbHealth: '/health/db',
-      api: '/api'
+      api: '/api',
+      users: '/api/users'
     }
   });
 });
@@ -83,6 +90,7 @@ app.listen(PORT, () => {
   console.log(`📍 Health check: http://localhost:${PORT}/health`);
   console.log(`📍 Database health: http://localhost:${PORT}/health/db`);
   console.log(`📍 API info: http://localhost:${PORT}/api`);
+  console.log(`📍 Users API: http://localhost:${PORT}/api/users`);
 });
 
 // Graceful shutdown
